@@ -13,7 +13,7 @@ export default function Toaster() {
 
   return (
     <div
-      className="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"
+      className="fixed bottom-4 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none w-[calc(100%-2rem)] sm:w-auto items-center sm:items-end"
       aria-live="polite"
       aria-atomic="true"
     >

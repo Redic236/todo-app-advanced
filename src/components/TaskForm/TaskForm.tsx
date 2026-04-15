@@ -222,19 +222,19 @@ export default function TaskForm({
         </div>
       )}
 
-      <div className="flex items-center justify-end gap-3 pt-2">
+      <div className="flex items-center justify-stretch sm:justify-end gap-3 pt-2">
         {onCancel && (
           <button
             type="button"
             onClick={onCancel}
-            className="px-5 py-2 text-xs uppercase tracking-widest text-ink-600 dark:text-cream-100 hover:bg-cream-100 dark:hover:bg-ink-700 transition"
+            className="flex-1 sm:flex-none px-5 py-2 text-xs uppercase tracking-widest text-ink-600 dark:text-cream-100 hover:bg-cream-100 dark:hover:bg-ink-700 transition border border-cream-300 dark:border-ink-700 sm:border-0"
           >
             {t('form.cancel')}
           </button>
         )}
         <button
           type="submit"
-          className="bg-ink-900 dark:bg-cream-50 text-cream-50 dark:text-ink-900 px-6 sm:px-7 py-2.5 text-xs uppercase tracking-widest hover:opacity-90 transition"
+          className="flex-1 sm:flex-none bg-ink-900 dark:bg-cream-50 text-cream-50 dark:text-ink-900 px-6 sm:px-7 py-2.5 text-xs uppercase tracking-widest hover:opacity-90 transition"
         >
           {submitLabel ?? t('form.submitSave')}
         </button>

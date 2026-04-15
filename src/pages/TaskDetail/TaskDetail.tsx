@@ -173,7 +173,8 @@ export default function TaskDetail() {
           </Field>
         </dl>
 
-        <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
+        <div className="flex flex-wrap items-center justify-stretch sm:justify-end gap-3 pt-2">
+          {/* mobile: buttons full width; desktop: right-aligned inline */}
           <button
             type="button"
             onClick={() => {
@@ -182,14 +183,14 @@ export default function TaskDetail() {
                 task.completed ? t('detail.toastPendingMarked') : t('detail.toastDoneMarked')
               );
             }}
-            className="border border-cream-300 dark:border-ink-700 px-5 py-2 text-xs uppercase tracking-widest text-ink-700 dark:text-cream-100 hover:bg-cream-100 dark:hover:bg-ink-700 transition"
+            className="flex-1 sm:flex-none border border-cream-300 dark:border-ink-700 px-5 py-2 text-xs uppercase tracking-widest text-ink-700 dark:text-cream-100 hover:bg-cream-100 dark:hover:bg-ink-700 transition"
           >
             {task.completed ? t('detail.togglePending') : t('detail.toggleDone')}
           </button>
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="bg-ink-900 dark:bg-cream-50 text-cream-50 dark:text-ink-900 px-6 py-2 text-xs uppercase tracking-widest hover:opacity-90 transition"
+            className="flex-1 sm:flex-none bg-ink-900 dark:bg-cream-50 text-cream-50 dark:text-ink-900 px-6 py-2 text-xs uppercase tracking-widest hover:opacity-90 transition"
           >
             {t('detail.edit')}
           </button>

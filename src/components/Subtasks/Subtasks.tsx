@@ -134,7 +134,7 @@ export default function Subtasks({ taskId, subtasks }: SubtasksProps) {
               <button
                 type="button"
                 onClick={() => startEdit(s)}
-                className="opacity-0 group-hover:opacity-100 text-[10px] uppercase tracking-widest text-ink-500 hover:text-ink-900 dark:hover:text-cream-50 transition"
+                className="sm:opacity-0 opacity-50 group-hover:opacity-100 text-[10px] uppercase tracking-widest text-ink-500 hover:text-ink-900 dark:hover:text-cream-50 transition"
               >
                 edit
               </button>
@@ -142,7 +142,7 @@ export default function Subtasks({ taskId, subtasks }: SubtasksProps) {
                 type="button"
                 onClick={() => deleteSubtask(taskId, s.id)}
                 aria-label={t('subtasks.remove')}
-                className="opacity-0 group-hover:opacity-100 text-ink-400 hover:text-danger transition p-1"
+                className="sm:opacity-0 opacity-50 group-hover:opacity-100 text-ink-400 hover:text-danger transition p-1"
               >
                 ✕
               </button>

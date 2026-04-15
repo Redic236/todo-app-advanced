@@ -61,7 +61,7 @@ function TaskItem({ task }: TaskItemProps) {
         className={`flex items-center pt-1 cursor-pointer transition ${
           hasAnySelection || isSelected
             ? 'opacity-100'
-            : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'
+            : 'sm:opacity-0 opacity-40 group-hover:opacity-100 focus-within:opacity-100'
         }`}
         aria-label={t('batch.selectAll')}
       >
@@ -174,7 +174,7 @@ function TaskItem({ task }: TaskItemProps) {
         type="button"
         onClick={() => deleteTask(task.id)}
         aria-label={t('detail.deleteTask')}
-        className="opacity-0 group-hover:opacity-100 focus:opacity-100 text-ink-400 hover:text-danger transition p-1.5 rounded-sm hover:bg-danger/10"
+        className="sm:opacity-0 opacity-60 group-hover:opacity-100 focus:opacity-100 text-ink-400 hover:text-danger transition p-1.5 rounded-sm hover:bg-danger/10"
       >
         <svg
           className="w-4 h-4"

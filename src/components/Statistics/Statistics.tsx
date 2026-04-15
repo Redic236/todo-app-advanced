@@ -19,8 +19,13 @@ function Statistics() {
       <Card label={t('stats.total')} value={stats.total} />
       <Card label={t('stats.pending')} value={stats.pending} accent="text-primary" />
       <Card label={t('stats.completed')} value={stats.completed} accent="text-success" />
-      <div className="bg-cream-50 dark:bg-ink-800 p-5 flex items-center gap-4">
-        <svg width={size} height={size} className="shrink-0 -rotate-90">
+      <div className="bg-cream-50 dark:bg-ink-800 p-4 sm:p-5 flex items-center gap-3 sm:gap-4">
+        <svg
+          width={size}
+          height={size}
+          viewBox={`0 0 ${size} ${size}`}
+          className="shrink-0 -rotate-90 w-12 h-12 sm:w-[72px] sm:h-[72px]"
+        >
           <circle
             cx={size / 2}
             cy={size / 2}
