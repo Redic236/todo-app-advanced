@@ -4,6 +4,7 @@ import type { Priority, Task } from '../../types/task';
 import useTaskStore from '../../store/taskStore';
 import useSelectionStore from '../../store/selectionStore';
 import { getDueInfo } from '../../utils/dateUtils';
+import { subtaskProgress } from '../../utils/taskUtils';
 import { useT } from '../../store/i18nStore';
 
 const PRIORITY_STYLES: Record<Priority, { dot: string; text: string }> = {
@@ -44,6 +45,7 @@ function TaskItem({ task }: TaskItemProps) {
     tomorrow: t('due.tomorrow'),
     overdue: t('due.overdue'),
   });
+  const sub = subtaskProgress(task.subtasks);
 
   return (
     <li
@@ -134,6 +136,25 @@ function TaskItem({ task }: TaskItemProps) {
             {t(PRIORITY_LABEL_KEY[task.priority])}
           </span>
           {due.label && <span className={DUE_TONE[due.tone]}>{due.label}</span>}
+          {sub.total > 0 && (
+            <span className="inline-flex items-center gap-1 text-ink-500 dark:text-ink-400">
+              <svg
+                className="w-3 h-3"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M9 5h6a2 2 0 012 2v10a2 2 0 01-2 2H9a2 2 0 01-2-2V7a2 2 0 012-2zM9 9h6M9 13h4"
+                />
+              </svg>
+              {sub.done}/{sub.total}
+            </span>
+          )}
         </div>
         {task.tags.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1">

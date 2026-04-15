@@ -1,6 +1,12 @@
 export type Priority = 'high' | 'medium' | 'low';
 export type TaskStatus = 'completed' | 'pending';
 
+export interface Subtask {
+  id: string;
+  title: string;
+  completed: boolean;
+}
+
 export interface Task {
   id: string;
   title: string;
@@ -9,6 +15,7 @@ export interface Task {
   priority: Priority;
   category: string;
   tags: string[];
+  subtasks: Subtask[];
   completed: boolean;
   createdAt: string;
   updatedAt: string;

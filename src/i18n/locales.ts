@@ -129,6 +129,13 @@ export const zh: Messages = {
   'tags.suggestions': '建议',
   'tags.filterAll': '全部标签',
   'tags.none': '无标签',
+
+  'subtasks.label': '子任务',
+  'subtasks.placeholder': '拆分成一个小步骤……',
+  'subtasks.add': '添加',
+  'subtasks.progress': '{done} / {total} 已完成',
+  'subtasks.empty': '暂无子任务，添加第一个',
+  'subtasks.remove': '删除子任务',
 };
 
 export const en: Messages = {
@@ -253,6 +260,13 @@ export const en: Messages = {
   'tags.suggestions': 'Suggested',
   'tags.filterAll': 'All tags',
   'tags.none': 'No tags',
+
+  'subtasks.label': 'Subtasks',
+  'subtasks.placeholder': 'Break it into a small step…',
+  'subtasks.add': 'Add',
+  'subtasks.progress': '{done} / {total} done',
+  'subtasks.empty': 'No subtasks yet. Add the first one.',
+  'subtasks.remove': 'Remove subtask',
 };
 
 export const MESSAGES: Record<Locale, Messages> = { zh, en };

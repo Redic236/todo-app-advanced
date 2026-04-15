@@ -65,21 +65,32 @@ export function isTask(value: unknown): value is Task {
     typeof v.createdAt === 'string' &&
     typeof v.updatedAt === 'string';
   if (!baseOk) return false;
-  // 可选字段: tags (迁移期允许缺省)
+  // 可选字段 (迁移期允许缺省)
   if (v.tags !== undefined && !Array.isArray(v.tags)) return false;
+  if (v.subtasks !== undefined && !Array.isArray(v.subtasks)) return false;
   return true;
 }
 
 // 将历史数据缺失字段补齐
 export function normalizeLoadedTask(v: unknown): Task | null {
   if (!isTask(v)) return null;
-  const raw = v as unknown as Task & { tags?: unknown };
-  return {
-    ...raw,
-    tags: Array.isArray(raw.tags)
-      ? (raw.tags as unknown[]).filter((x): x is string => typeof x === 'string')
-      : [],
-  };
+  const raw = v as unknown as Task & { tags?: unknown; subtasks?: unknown };
+  const tags = Array.isArray(raw.tags)
+    ? (raw.tags as unknown[]).filter((x): x is string => typeof x === 'string')
+    : [];
+  const subtasks = Array.isArray(raw.subtasks)
+    ? (raw.subtasks as unknown[])
+        .filter(
+          (x): x is { id: string; title: string; completed: boolean } =>
+            !!x &&
+            typeof x === 'object' &&
+            typeof (x as Record<string, unknown>).id === 'string' &&
+            typeof (x as Record<string, unknown>).title === 'string' &&
+            typeof (x as Record<string, unknown>).completed === 'boolean'
+        )
+        .map((s) => ({ id: s.id, title: s.title, completed: s.completed }))
+    : [];
+  return { ...raw, tags, subtasks };
 }
 
 export function loadTasks(): Task[] {

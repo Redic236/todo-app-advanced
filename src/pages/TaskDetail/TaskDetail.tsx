@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import TaskForm from '../../components/TaskForm/TaskForm';
+import Subtasks from '../../components/Subtasks/Subtasks';
 import useTaskStore, { selectTaskById } from '../../store/taskStore';
 import { useToast } from '../../store/toastStore';
 import { useT } from '../../store/i18nStore';
@@ -144,6 +145,8 @@ export default function TaskDetail() {
             ))}
           </div>
         )}
+
+        <Subtasks taskId={task.id} subtasks={task.subtasks} />
 
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 border-t border-cream-200 dark:border-ink-700 pt-5">
           <Field label={t('task.dueDate')}>

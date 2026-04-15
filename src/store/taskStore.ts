@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import type { Priority, Task, TaskFilters } from '../types/task';
+import type { Priority, Subtask, Task, TaskFilters } from '../types/task';
 import { STORAGE_KEYS } from '../utils/storageUtils';
-import { createTask, touch, type TaskInput } from '../utils/taskUtils';
+import { createSubtask, createTask, touch, type TaskInput } from '../utils/taskUtils';
 
 interface TaskStore {
   // —— state ——
@@ -15,6 +15,12 @@ interface TaskStore {
   updateTask: (id: string, updates: Partial<Omit<Task, 'id' | 'createdAt'>>) => void;
   deleteTask: (id: string) => void;
   toggleTask: (id: string) => void;
+
+  // —— subtasks ——
+  addSubtask: (taskId: string, title: string) => void;
+  toggleSubtask: (taskId: string, subtaskId: string) => void;
+  updateSubtask: (taskId: string, subtaskId: string, title: string) => void;
+  deleteSubtask: (taskId: string, subtaskId: string) => void;
 
   // —— batch ops ——
   deleteTasks: (ids: string[]) => void;
@@ -66,6 +72,55 @@ const useTaskStore = create<TaskStore>()(
         set((state) => ({
           tasks: state.tasks.map((t) =>
             t.id === id ? touch(t, { completed: !t.completed }) : t
+          ),
+        })),
+
+      addSubtask: (taskId, title) => {
+        const trimmed = title.trim();
+        if (!trimmed) return;
+        const sub: Subtask = createSubtask(trimmed);
+        set((state) => ({
+          tasks: state.tasks.map((t) =>
+            t.id === taskId ? touch(t, { subtasks: [...t.subtasks, sub] }) : t
+          ),
+        }));
+      },
+
+      toggleSubtask: (taskId, subtaskId) =>
+        set((state) => ({
+          tasks: state.tasks.map((t) =>
+            t.id === taskId
+              ? touch(t, {
+                  subtasks: t.subtasks.map((s) =>
+                    s.id === subtaskId ? { ...s, completed: !s.completed } : s
+                  ),
+                })
+              : t
+          ),
+        })),
+
+      updateSubtask: (taskId, subtaskId, title) => {
+        const trimmed = title.trim();
+        if (!trimmed) return;
+        set((state) => ({
+          tasks: state.tasks.map((t) =>
+            t.id === taskId
+              ? touch(t, {
+                  subtasks: t.subtasks.map((s) =>
+                    s.id === subtaskId ? { ...s, title: trimmed } : s
+                  ),
+                })
+              : t
+          ),
+        }));
+      },
+
+      deleteSubtask: (taskId, subtaskId) =>
+        set((state) => ({
+          tasks: state.tasks.map((t) =>
+            t.id === taskId
+              ? touch(t, { subtasks: t.subtasks.filter((s) => s.id !== subtaskId) })
+              : t
           ),
         })),
 

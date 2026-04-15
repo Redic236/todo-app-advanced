@@ -1,4 +1,4 @@
-import type { Priority, Task } from '../types/task';
+import type { Priority, Subtask, Task } from '../types/task';
 
 export interface TaskInput {
   title: string;
@@ -7,6 +7,7 @@ export interface TaskInput {
   priority?: Priority;
   category?: string;
   tags?: string[];
+  subtasks?: Subtask[];
 }
 
 export function createTask(input: TaskInput): Task {
@@ -19,10 +20,36 @@ export function createTask(input: TaskInput): Task {
     priority: input.priority ?? 'medium',
     category: input.category?.trim() ?? '默认',
     tags: normalizeTags(input.tags ?? []),
+    subtasks: normalizeSubtasks(input.subtasks ?? []),
     completed: false,
     createdAt: now,
     updatedAt: now,
   };
+}
+
+export function normalizeSubtasks(raw: Subtask[]): Subtask[] {
+  return raw
+    .map((s) => ({
+      id: s.id || crypto.randomUUID(),
+      title: s.title.trim(),
+      completed: !!s.completed,
+    }))
+    .filter((s) => s.title.length > 0 && s.title.length <= 200);
+}
+
+export function createSubtask(title: string): Subtask {
+  return { id: crypto.randomUUID(), title: title.trim(), completed: false };
+}
+
+export function subtaskProgress(subtasks: Subtask[]): {
+  total: number;
+  done: number;
+  percent: number;
+} {
+  const total = subtasks.length;
+  const done = subtasks.filter((s) => s.completed).length;
+  const percent = total > 0 ? (done / total) * 100 : 0;
+  return { total, done, percent };
 }
 
 export function normalizeTags(raw: string[]): string[] {
