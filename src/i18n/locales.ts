@@ -138,6 +138,22 @@ export const zh: Messages = {
   'subtasks.progress': '{done} / {total} 已完成',
   'subtasks.empty': '暂无子任务，添加第一个',
   'subtasks.remove': '删除子任务',
+
+  'reminder.title': '到期提醒',
+  'reminder.enabled': '开启到期提醒',
+  'reminder.disabled': '关闭到期提醒',
+  'reminder.leadLabel': '提前提醒（分钟）',
+  'reminder.statusDefault': '未请求',
+  'reminder.statusGranted': '已允许',
+  'reminder.statusDenied': '已拒绝',
+  'reminder.statusUnsupported': '浏览器不支持',
+  'reminder.request': '请求浏览器通知权限',
+  'reminder.upcomingTitle': '任务即将到期',
+  'reminder.upcomingBody': '「{title}」将在 {when} 到期',
+  'reminder.overdueTitle': '任务已到期',
+  'reminder.overdueBody': '「{title}」已到期',
+  'reminder.deniedHint': '通知权限被拒绝，仅在应用内显示提醒。请在浏览器设置中重新允许。',
+  'reminder.unsupportedHint': '当前浏览器不支持通知 API，提醒只会以应用内消息显示。',
 };
 
 export const en: Messages = {
@@ -271,6 +287,22 @@ export const en: Messages = {
   'subtasks.progress': '{done} / {total} done',
   'subtasks.empty': 'No subtasks yet. Add the first one.',
   'subtasks.remove': 'Remove subtask',
+
+  'reminder.title': 'Reminders',
+  'reminder.enabled': 'Enable due reminders',
+  'reminder.disabled': 'Reminders off',
+  'reminder.leadLabel': 'Notify minutes before due',
+  'reminder.statusDefault': 'Not requested',
+  'reminder.statusGranted': 'Granted',
+  'reminder.statusDenied': 'Denied',
+  'reminder.statusUnsupported': 'Not supported',
+  'reminder.request': 'Request notification permission',
+  'reminder.upcomingTitle': 'Task upcoming',
+  'reminder.upcomingBody': '"{title}" is due at {when}',
+  'reminder.overdueTitle': 'Task overdue',
+  'reminder.overdueBody': '"{title}" is overdue',
+  'reminder.deniedHint': 'Notifications denied. Alerts will appear inside the app only. Re-enable in browser settings.',
+  'reminder.unsupportedHint': 'Your browser does not support Notification API. Alerts will appear inside the app only.',
 };
 
 export const MESSAGES: Record<Locale, Messages> = { zh, en };

@@ -1,19 +1,24 @@
 import { Link, Outlet } from 'react-router-dom';
 import LanguageToggle from '../LanguageToggle/LanguageToggle';
+import ReminderSettings from '../ReminderSettings/ReminderSettings';
 import ThemeToggle from '../ThemeToggle/ThemeToggle';
 import Toaster from '../Toaster/Toaster';
 import { useT } from '../../store/i18nStore';
+import { useReminderScheduler } from '../../hooks/useReminderScheduler';
 
 export default function Layout() {
   const t = useT();
+  useReminderScheduler();
+
   return (
     <div className="min-h-full flex flex-col">
       <header className="bg-ink-900 text-cream-50 border-b border-ink-800">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-3">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-2">
           <Link to="/" className="h-serif text-2xl sm:text-3xl tracking-editorial">
             {t('app.brand')}
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <ReminderSettings />
             <LanguageToggle />
             <ThemeToggle />
           </div>
