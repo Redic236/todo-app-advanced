@@ -6,17 +6,17 @@ import useSelectionStore from '../../store/selectionStore';
 import { getDueInfo } from '../../utils/dateUtils';
 
 const PRIORITY_STYLES: Record<Priority, { dot: string; label: string; text: string }> = {
-  high: { dot: 'bg-danger', label: '高', text: 'text-danger' },
-  medium: { dot: 'bg-warning', label: '中', text: 'text-warning' },
-  low: { dot: 'bg-slate-400', label: '低', text: 'text-slate-500 dark:text-slate-400' },
+  high: { dot: 'bg-danger', label: 'High', text: 'text-danger' },
+  medium: { dot: 'bg-warning', label: 'Medium', text: 'text-warning' },
+  low: { dot: 'bg-ink-400', label: 'Low', text: 'text-ink-500 dark:text-ink-400' },
 };
 
 const DUE_TONE: Record<string, string> = {
   overdue: 'text-danger font-medium',
-  today: 'text-primary font-medium',
+  today: 'text-ink-900 dark:text-cream-50 font-medium',
   soon: 'text-warning',
-  normal: 'text-slate-500 dark:text-slate-400',
-  none: 'text-slate-400 dark:text-slate-500',
+  normal: 'text-ink-500 dark:text-ink-400',
+  none: 'text-ink-400 dark:text-ink-500',
 };
 
 interface TaskItemProps {
@@ -35,16 +35,16 @@ function TaskItem({ task }: TaskItemProps) {
 
   return (
     <li
-      className={`group rounded-xl border p-4 flex items-start gap-3 transition hover:shadow-sm ${
+      className={`group relative p-5 flex items-start gap-4 transition ${
         isSelected
-          ? 'bg-primary/10 border-primary/40 dark:bg-primary/20'
+          ? 'bg-cream-100 dark:bg-ink-700'
           : task.completed
-          ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 opacity-70'
-          : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+          ? 'bg-cream-50 dark:bg-ink-800 opacity-60'
+          : 'bg-cream-50 dark:bg-ink-800 hover:bg-cream-100/50 dark:hover:bg-ink-700/50'
       }`}
     >
       <label
-        className={`flex items-center pt-0.5 cursor-pointer transition ${
+        className={`flex items-center pt-1 cursor-pointer transition ${
           hasAnySelection || isSelected
             ? 'opacity-100'
             : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'
@@ -57,8 +57,30 @@ function TaskItem({ task }: TaskItemProps) {
           onChange={() => toggleSelect(task.id)}
           className="peer sr-only"
         />
-        <span className="w-4 h-4 rounded border-2 border-slate-300 dark:border-slate-500 peer-checked:bg-primary peer-checked:border-primary transition flex items-center justify-center">
+        <span className="w-4 h-4 rounded-sm border border-ink-400 dark:border-ink-500 peer-checked:bg-ink-900 peer-checked:border-ink-900 dark:peer-checked:bg-cream-50 dark:peer-checked:border-cream-50 transition flex items-center justify-center">
           {isSelected && (
+            <svg
+              className="w-3 h-3 text-cream-50 dark:text-ink-900"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="3"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          )}
+        </span>
+      </label>
+
+      <label className="relative flex items-center pt-1 cursor-pointer">
+        <input
+          type="checkbox"
+          checked={task.completed}
+          onChange={() => toggleTask(task.id)}
+          className="peer sr-only"
+        />
+        <span className="w-5 h-5 rounded-full border border-ink-400 dark:border-ink-500 peer-checked:bg-success peer-checked:border-success transition flex items-center justify-center">
+          {task.completed && (
             <svg
               className="w-3 h-3 text-white"
               fill="none"
@@ -72,53 +94,33 @@ function TaskItem({ task }: TaskItemProps) {
         </span>
       </label>
 
-      <label className="relative flex items-center pt-0.5 cursor-pointer">
-        <input
-          type="checkbox"
-          checked={task.completed}
-          onChange={() => toggleTask(task.id)}
-          className="peer sr-only"
-        />
-        <span className="w-5 h-5 rounded-md border-2 border-slate-300 dark:border-slate-500 peer-checked:bg-success peer-checked:border-success transition flex items-center justify-center">
-          {task.completed && (
-            <svg
-              className="w-3.5 h-3.5 text-white"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth="3"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-          )}
-        </span>
-      </label>
-
       <Link to={`/tasks/${task.id}`} className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className={`w-2 h-2 rounded-full ${priority.dot}`} aria-hidden />
+          <span className={`w-1.5 h-1.5 rounded-full ${priority.dot}`} aria-hidden />
           <h3
-            className={`text-sm sm:text-base font-medium truncate ${
+            className={`h-serif text-lg sm:text-xl tracking-editorial truncate ${
               task.completed
-                ? 'line-through text-slate-400 dark:text-slate-500'
-                : 'text-slate-800 dark:text-slate-100'
+                ? 'line-through text-ink-400 dark:text-ink-500'
+                : 'text-ink-900 dark:text-cream-50'
             }`}
           >
             {task.title}
           </h3>
         </div>
         {task.description && (
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
+          <p className="mt-1.5 text-sm text-ink-500 dark:text-ink-400 line-clamp-2 leading-relaxed">
             {task.description}
           </p>
         )}
-        <div className="mt-2 flex items-center gap-3 text-xs flex-wrap">
+        <div className="mt-2.5 flex items-center gap-4 text-xs flex-wrap">
           {task.category && (
-            <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+            <span className="uppercase tracking-widest text-[10px] text-ink-500 dark:text-ink-400">
               {task.category}
             </span>
           )}
-          <span className={priority.text}>优先级：{priority.label}</span>
+          <span className={`uppercase tracking-widest text-[10px] ${priority.text}`}>
+            {priority.label}
+          </span>
           {due.label && <span className={DUE_TONE[due.tone]}>{due.label}</span>}
         </div>
       </Link>
@@ -127,14 +129,14 @@ function TaskItem({ task }: TaskItemProps) {
         type="button"
         onClick={() => deleteTask(task.id)}
         aria-label="删除任务"
-        className="opacity-0 group-hover:opacity-100 focus:opacity-100 text-slate-400 hover:text-danger transition p-1.5 rounded-md hover:bg-danger/10"
+        className="opacity-0 group-hover:opacity-100 focus:opacity-100 text-ink-400 hover:text-danger transition p-1.5 rounded-sm hover:bg-danger/10"
       >
         <svg
           className="w-4 h-4"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
-          strokeWidth="2"
+          strokeWidth="1.5"
         >
           <path
             strokeLinecap="round"

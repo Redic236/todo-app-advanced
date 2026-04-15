@@ -32,22 +32,24 @@ export default function FilterBar() {
     filters.category !== null || filters.priority !== null || filters.status !== null;
 
   const selectClass =
-    'rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary';
+    'border border-cream-300 dark:border-ink-700 bg-transparent text-ink-800 dark:text-cream-100 px-3 py-1.5 text-sm outline-none focus:border-ink-900 dark:focus:border-cream-50 transition';
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-0.5">
-        {STATUS_OPTIONS.map((opt) => {
+      <div className="inline-flex border border-cream-300 dark:border-ink-700">
+        {STATUS_OPTIONS.map((opt, i) => {
           const active = filters.status === opt.value;
           return (
             <button
               key={opt.label}
               type="button"
               onClick={() => setStatus(opt.value)}
-              className={`px-3 py-1.5 text-xs sm:text-sm rounded-md transition ${
+              className={`px-4 py-1.5 text-xs sm:text-sm uppercase tracking-widest transition ${
+                i > 0 ? 'border-l border-cream-300 dark:border-ink-700' : ''
+              } ${
                 active
-                  ? 'bg-primary text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
+                  ? 'bg-ink-900 dark:bg-cream-50 text-cream-50 dark:text-ink-900'
+                  : 'text-ink-600 dark:text-ink-300 hover:bg-cream-100 dark:hover:bg-ink-700'
               }`}
             >
               {opt.label}
@@ -87,9 +89,9 @@ export default function FilterBar() {
         <button
           type="button"
           onClick={resetFilters}
-          className="text-xs text-slate-500 dark:text-slate-400 hover:text-primary transition px-2 py-1"
+          className="text-xs uppercase tracking-widest text-ink-500 dark:text-ink-400 hover:text-ink-900 dark:hover:text-cream-50 transition px-2 py-1"
         >
-          清除筛选
+          清除
         </button>
       )}
     </div>

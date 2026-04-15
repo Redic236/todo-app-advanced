@@ -9,16 +9,19 @@ interface TaskFormProps {
   onCancel?: () => void;
 }
 
-const PRIORITY_OPTIONS: { value: Priority; label: string; color: string }[] = [
-  { value: 'high', label: '高', color: 'border-danger text-danger' },
-  { value: 'medium', label: '中', color: 'border-warning text-warning' },
-  { value: 'low', label: '低', color: 'border-slate-400 text-slate-500 dark:text-slate-300' },
+const PRIORITY_OPTIONS: { value: Priority; label: string; accent: string }[] = [
+  { value: 'high', label: '高 · High', accent: 'text-danger' },
+  { value: 'medium', label: '中 · Medium', accent: 'text-warning' },
+  { value: 'low', label: '低 · Low', accent: 'text-ink-500 dark:text-ink-300' },
 ];
 
 const DEFAULT_CATEGORIES = ['工作', '学习', '生活', '其他'];
 
 const inputClass =
-  'w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 outline-none transition focus:ring-2 focus:ring-primary/30 focus:border-primary';
+  'w-full border-b border-cream-300 dark:border-ink-700 bg-transparent text-ink-900 dark:text-cream-50 placeholder:text-ink-400 dark:placeholder:text-ink-500 px-0 py-2 outline-none transition focus:border-ink-900 dark:focus:border-cream-50';
+
+const fieldLabel =
+  'block text-[10px] uppercase tracking-widest text-ink-500 dark:text-ink-400';
 
 export default function TaskForm({
   initial,
@@ -70,11 +73,11 @@ export default function TaskForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-6 space-y-5 shadow-sm"
+      className="bg-cream-50 dark:bg-ink-800 border border-cream-200 dark:border-ink-700 p-8 space-y-7"
       noValidate
     >
       <div className="space-y-1.5">
-        <label htmlFor="title" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+        <label htmlFor="title" className={fieldLabel}>
           标题 <span className="text-danger">*</span>
         </label>
         <input
@@ -86,13 +89,13 @@ export default function TaskForm({
           placeholder="例如：完成周报"
           maxLength={200}
           autoFocus
-          className={`${inputClass} ${titleError ? 'border-danger focus:border-danger' : ''}`}
+          className={`${inputClass} h-serif text-2xl ${titleError ? 'border-danger focus:border-danger' : ''}`}
         />
         {titleError && <p className="text-xs text-danger">{titleError}</p>}
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor="description" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+        <label htmlFor="description" className={fieldLabel}>
           描述
         </label>
         <textarea
@@ -104,15 +107,15 @@ export default function TaskForm({
           placeholder="补充任务细节（可选）"
           className={`${inputClass} resize-y`}
         />
-        <p className="text-xs text-slate-400 dark:text-slate-500 text-right">
+        <p className="text-xs text-ink-400 dark:text-ink-500 text-right">
           {description.length}/2000
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <div className="space-y-1.5">
-          <label htmlFor="dueDate" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
-            截止时间
+          <label htmlFor="dueDate" className={fieldLabel}>
+            截止时间（精确到秒）
           </label>
           <input
             id="dueDate"
@@ -122,13 +125,10 @@ export default function TaskForm({
             onChange={(e) => setDueDate(e.target.value)}
             className={inputClass}
           />
-          <p className="text-xs text-slate-400 dark:text-slate-500">精确到秒</p>
         </div>
 
         <div className="space-y-1.5">
-          <span className="block text-sm font-medium text-slate-700 dark:text-slate-200">
-            优先级
-          </span>
+          <span className={fieldLabel}>优先级</span>
           <div className="flex gap-2">
             {PRIORITY_OPTIONS.map((opt) => {
               const active = priority === opt.value;
@@ -137,10 +137,10 @@ export default function TaskForm({
                   key={opt.value}
                   type="button"
                   onClick={() => setPriority(opt.value)}
-                  className={`flex-1 rounded-lg border-2 py-2 text-sm font-medium transition active:scale-95 ${
+                  className={`flex-1 border py-2 text-xs uppercase tracking-widest transition ${
                     active
-                      ? `${opt.color} bg-slate-50 dark:bg-slate-900`
-                      : 'border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-500'
+                      ? `border-ink-900 dark:border-cream-50 bg-ink-900 dark:bg-cream-50 text-cream-50 dark:text-ink-900`
+                      : `border-cream-300 dark:border-ink-700 hover:border-ink-900 dark:hover:border-cream-50 ${opt.accent}`
                   }`}
                 >
                   {opt.label}
@@ -152,9 +152,7 @@ export default function TaskForm({
       </div>
 
       <div className="space-y-1.5">
-        <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
-          分类
-        </label>
+        <label className={fieldLabel}>分类</label>
         {!useCustomCategory ? (
           <div className="flex gap-2">
             <select
@@ -171,7 +169,7 @@ export default function TaskForm({
             <button
               type="button"
               onClick={() => setUseCustomCategory(true)}
-              className="rounded-lg border border-slate-300 dark:border-slate-600 px-3 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
+              className="border border-cream-300 dark:border-ink-700 px-3 text-xs uppercase tracking-widest text-ink-600 dark:text-cream-100 hover:bg-cream-100 dark:hover:bg-ink-700 transition"
             >
               自定义
             </button>
@@ -192,7 +190,7 @@ export default function TaskForm({
                 setUseCustomCategory(false);
                 setCustomCategory('');
               }}
-              className="rounded-lg border border-slate-300 dark:border-slate-600 px-3 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
+              className="border border-cream-300 dark:border-ink-700 px-3 text-xs uppercase tracking-widest text-ink-600 dark:text-cream-100 hover:bg-cream-100 dark:hover:bg-ink-700 transition"
             >
               取消
             </button>
@@ -201,7 +199,7 @@ export default function TaskForm({
       </div>
 
       {error && (
-        <div className="rounded-lg bg-danger/10 border border-danger/30 px-3 py-2 text-sm text-danger">
+        <div className="border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
           {error}
         </div>
       )}
@@ -211,14 +209,14 @@ export default function TaskForm({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition"
+            className="px-5 py-2 text-xs uppercase tracking-widest text-ink-600 dark:text-cream-100 hover:bg-cream-100 dark:hover:bg-ink-700 transition"
           >
             取消
           </button>
         )}
         <button
           type="submit"
-          className="rounded-lg bg-primary hover:bg-primary-dark active:scale-95 transition text-white px-5 py-2 text-sm font-medium shadow-sm"
+          className="bg-ink-900 dark:bg-cream-50 text-cream-50 dark:text-ink-900 px-7 py-2.5 text-xs uppercase tracking-widest hover:opacity-90 transition"
         >
           {submitLabel}
         </button>

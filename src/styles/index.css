@@ -9,14 +9,28 @@ body,
 }
 
 body {
-  @apply bg-slate-50 text-slate-800 antialiased transition-colors;
+  @apply bg-cream-50 text-ink-800 antialiased transition-colors;
+  font-feature-settings: 'ss01', 'cv11';
 }
 
 .dark body {
-  @apply bg-slate-950 text-slate-100;
+  @apply bg-ink-900 text-cream-100;
 }
 
-/* 自动适配原生控件在暗色下的外观（日期选择器图标等） */
 html.dark {
   color-scheme: dark;
+}
+
+/* 统一输入控件垂直节奏 */
+input,
+select,
+textarea {
+  font-feature-settings: 'tnum';
+}
+
+/* 编辑风 heading 工具类 */
+.h-serif {
+  font-family: theme('fontFamily.serif');
+  letter-spacing: theme('letterSpacing.editorial');
+  font-weight: 500;
 }
