@@ -2,6 +2,8 @@
 
 一个纯前端的个人任务管理工具，编辑级视觉风格，支持标签 / 子任务 / 到期提醒 / 中英双语 / 浅深色主题，数据在浏览器本地持久化。
 
+> 🔗 **Live Demo** · https://todo-app-advanced-ten.vercel.app/
+>
 > Stack · React 18 · TypeScript · Vite 5 · Zustand 5 · Tailwind CSS 3 · React Router 6 · date-fns · Vitest
 
 ---
