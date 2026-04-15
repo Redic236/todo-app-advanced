@@ -50,6 +50,8 @@ export const zh: Messages = {
   'batch.toastClearedCompleted': '已清除所有已完成任务',
 
   'data.export': '导出',
+  'data.exportJSON': '导出为 JSON',
+  'data.exportCSV': '导出为 CSV',
   'data.import': '导入',
   'data.exportEmpty': '当前没有任务可导出',
   'data.exportDone': '已导出 {n} 个任务',
@@ -181,6 +183,8 @@ export const en: Messages = {
   'batch.toastClearedCompleted': 'Cleared all completed tasks',
 
   'data.export': 'Export',
+  'data.exportJSON': 'Export as JSON',
+  'data.exportCSV': 'Export as CSV',
   'data.import': 'Import',
   'data.exportEmpty': 'No tasks to export',
   'data.exportDone': 'Exported {n} tasks',
