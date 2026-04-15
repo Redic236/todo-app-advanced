@@ -1,5 +1,7 @@
 # Tasks · 待办事项应用进阶版
 
+[![CI](https://github.com/Redic236/todo-app-advanced/actions/workflows/ci.yml/badge.svg)](https://github.com/Redic236/todo-app-advanced/actions/workflows/ci.yml)
+
 一个纯前端的个人任务管理工具，编辑级视觉风格，支持标签 / 子任务 / 到期提醒 / 中英双语 / 浅深色主题，数据在浏览器本地持久化。
 
 > 🔗 **Live Demo** · https://todo-app-advanced-ten.vercel.app/
