@@ -1,10 +1,16 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import BatchToolbar from '../../components/BatchToolbar/BatchToolbar';
 import FilterBar from '../../components/FilterBar/FilterBar';
 import SearchBar from '../../components/SearchBar/SearchBar';
 import Statistics from '../../components/Statistics/Statistics';
 import TaskList from '../../components/TaskList/TaskList';
+import { useVisibleTasks } from '../../hooks/useVisibleTasks';
 
 export default function Home() {
+  const visible = useVisibleTasks();
+  const visibleIds = useMemo(() => visible.map((t) => t.id), [visible]);
+
   return (
     <div className="space-y-5">
       <Statistics />
@@ -18,6 +24,7 @@ export default function Home() {
           <span className="text-base leading-none">+</span> 新建任务
         </Link>
       </div>
+      <BatchToolbar visibleIds={visibleIds} />
       <TaskList />
     </div>
   );

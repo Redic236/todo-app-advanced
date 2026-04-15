@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import type { Priority, Task } from '../../types/task';
 import useTaskStore from '../../store/taskStore';
+import useSelectionStore from '../../store/selectionStore';
 import { getDueInfo } from '../../utils/dateUtils';
 
 const PRIORITY_STYLES: Record<Priority, { dot: string; label: string; text: string }> = {
@@ -25,16 +26,52 @@ interface TaskItemProps {
 function TaskItem({ task }: TaskItemProps) {
   const toggleTask = useTaskStore((s) => s.toggleTask);
   const deleteTask = useTaskStore((s) => s.deleteTask);
+  const isSelected = useSelectionStore((s) => s.selectedIds.has(task.id));
+  const hasAnySelection = useSelectionStore((s) => s.selectedIds.size > 0);
+  const toggleSelect = useSelectionStore((s) => s.toggle);
 
   const priority = PRIORITY_STYLES[task.priority];
   const due = getDueInfo(task.dueDate, task.completed);
 
   return (
     <li
-      className={`group rounded-xl border bg-white p-4 flex items-start gap-3 transition hover:shadow-sm ${
-        task.completed ? 'border-slate-200 opacity-70' : 'border-slate-200'
+      className={`group rounded-xl border p-4 flex items-start gap-3 transition hover:shadow-sm ${
+        isSelected
+          ? 'bg-primary/5 border-primary/40'
+          : task.completed
+          ? 'bg-white border-slate-200 opacity-70'
+          : 'bg-white border-slate-200'
       }`}
     >
+      <label
+        className={`flex items-center pt-0.5 cursor-pointer transition ${
+          hasAnySelection || isSelected
+            ? 'opacity-100'
+            : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'
+        }`}
+        aria-label="选择任务"
+      >
+        <input
+          type="checkbox"
+          checked={isSelected}
+          onChange={() => toggleSelect(task.id)}
+          className="peer sr-only"
+        />
+        <span className="w-4 h-4 rounded border-2 border-slate-300 peer-checked:bg-primary peer-checked:border-primary transition flex items-center justify-center">
+          {isSelected && (
+            <svg
+              className="w-3 h-3 text-white"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="3"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          )}
+        </span>
+      </label>
+
       <label className="relative flex items-center pt-0.5 cursor-pointer">
         <input
           type="checkbox"

@@ -1,36 +1,13 @@
-import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import useTaskStore, {
-  selectFilters,
-  selectSearchQuery,
-  selectTasks,
-} from '../../store/taskStore';
-import { filterTasks } from '../../utils/filterUtils';
-import { PRIORITY_ORDER } from '../../utils/taskUtils';
+import useTaskStore from '../../store/taskStore';
+import { useVisibleTasks } from '../../hooks/useVisibleTasks';
 import TaskItem from '../TaskItem/TaskItem';
 
 export default function TaskList() {
-  const tasks = useTaskStore(selectTasks);
-  const filters = useTaskStore(selectFilters);
-  const searchQuery = useTaskStore(selectSearchQuery);
+  const totalTasks = useTaskStore((s) => s.tasks.length);
+  const visible = useVisibleTasks();
 
-  const visible = useMemo(() => {
-    const filtered = filterTasks(tasks, filters, searchQuery);
-    return [...filtered].sort((a, b) => {
-      // 未完成优先 → 优先级 → 截止日期 → 创建时间
-      if (a.completed !== b.completed) return a.completed ? 1 : -1;
-      const p = PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority];
-      if (p !== 0) return p;
-      if (a.dueDate && b.dueDate && a.dueDate !== b.dueDate) {
-        return a.dueDate < b.dueDate ? -1 : 1;
-      }
-      if (a.dueDate && !b.dueDate) return -1;
-      if (!a.dueDate && b.dueDate) return 1;
-      return b.createdAt.localeCompare(a.createdAt);
-    });
-  }, [tasks, filters, searchQuery]);
-
-  if (tasks.length === 0) {
+  if (totalTasks === 0) {
     return (
       <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
         <div className="text-4xl mb-3">📝</div>
