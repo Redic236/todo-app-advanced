@@ -1,10 +1,16 @@
 import { format, formatDistanceToNow, isPast, isToday, isTomorrow, parseISO } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
 
+// 判断是否仅含日期部分（兼容历史数据）
+function hasTimePart(iso: string): boolean {
+  return /T\d{2}:\d{2}/.test(iso);
+}
+
 export function formatDate(iso: string): string {
   if (!iso) return '';
   try {
-    return format(parseISO(iso), 'yyyy-MM-dd', { locale: zhCN });
+    const fmt = hasTimePart(iso) ? 'yyyy-MM-dd HH:mm:ss' : 'yyyy-MM-dd';
+    return format(parseISO(iso), fmt, { locale: zhCN });
   } catch {
     return iso;
   }
@@ -13,7 +19,7 @@ export function formatDate(iso: string): string {
 export function formatDateTime(iso: string): string {
   if (!iso) return '';
   try {
-    return format(parseISO(iso), 'yyyy-MM-dd HH:mm', { locale: zhCN });
+    return format(parseISO(iso), 'yyyy-MM-dd HH:mm:ss', { locale: zhCN });
   } catch {
     return iso;
   }
@@ -37,10 +43,12 @@ export function getDueInfo(iso: string, completed: boolean): DueInfo {
   if (!iso) return { label: '', tone: 'none' };
   try {
     const d = parseISO(iso);
+    const timed = hasTimePart(iso);
+    const timeSuffix = timed ? ` ${format(d, 'HH:mm:ss')}` : '';
     if (completed) return { label: formatDate(iso), tone: 'normal' };
-    if (isToday(d)) return { label: '今天', tone: 'today' };
-    if (isTomorrow(d)) return { label: '明天', tone: 'soon' };
     if (isPast(d)) return { label: `已逾期 · ${formatDate(iso)}`, tone: 'overdue' };
+    if (isToday(d)) return { label: `今天${timeSuffix}`, tone: 'today' };
+    if (isTomorrow(d)) return { label: `明天${timeSuffix}`, tone: 'soon' };
     return { label: formatDate(iso), tone: 'normal' };
   } catch {
     return { label: iso, tone: 'none' };

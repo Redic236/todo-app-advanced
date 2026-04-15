@@ -25,7 +25,13 @@ export default function TaskForm({
 }: TaskFormProps) {
   const [title, setTitle] = useState(initial?.title ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
-  const [dueDate, setDueDate] = useState(initial?.dueDate ?? '');
+  const [dueDate, setDueDate] = useState(() => {
+    const v = initial?.dueDate ?? '';
+    if (!v) return '';
+    // 兼容旧的仅日期格式 "YYYY-MM-DD" → 补齐为 datetime-local 接受的格式
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return `${v}T23:59:59`;
+    return v;
+  });
   const [priority, setPriority] = useState<Priority>(initial?.priority ?? 'medium');
   const [category, setCategory] = useState(initial?.category ?? DEFAULT_CATEGORIES[0]);
   const [customCategory, setCustomCategory] = useState('');
@@ -115,15 +121,17 @@ export default function TaskForm({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <label htmlFor="dueDate" className="block text-sm font-medium text-slate-700">
-            截止日期
+            截止时间
           </label>
           <input
             id="dueDate"
-            type="date"
+            type="datetime-local"
+            step={1}
             value={dueDate}
             onChange={(e) => setDueDate(e.target.value)}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none transition focus:ring-2 focus:ring-primary/30 focus:border-primary"
           />
+          <p className="text-xs text-slate-400">精确到秒</p>
         </div>
 
         <div className="space-y-1.5">
