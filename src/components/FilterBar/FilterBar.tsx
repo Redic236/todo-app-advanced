@@ -1,32 +1,34 @@
 import { useMemo } from 'react';
 import useTaskStore, { selectFilters, selectTasks } from '../../store/taskStore';
 import type { Priority, TaskFilters } from '../../types/task';
-
-const STATUS_OPTIONS: { value: TaskFilters['status']; label: string }[] = [
-  { value: null, label: '全部' },
-  { value: 'pending', label: '待办' },
-  { value: 'completed', label: '已完成' },
-];
-
-const PRIORITY_OPTIONS: { value: Priority | ''; label: string }[] = [
-  { value: '', label: '全部优先级' },
-  { value: 'high', label: '高' },
-  { value: 'medium', label: '中' },
-  { value: 'low', label: '低' },
-];
+import { useT } from '../../store/i18nStore';
 
 export default function FilterBar() {
+  const t = useT();
   const filters = useTaskStore(selectFilters);
   const tasks = useTaskStore(selectTasks);
   const categories = useMemo(() => {
     const set = new Set<string>();
-    for (const t of tasks) if (t.category) set.add(t.category);
+    for (const tk of tasks) if (tk.category) set.add(tk.category);
     return Array.from(set).sort();
   }, [tasks]);
   const setCategory = useTaskStore((s) => s.setCategory);
   const setPriority = useTaskStore((s) => s.setPriority);
   const setStatus = useTaskStore((s) => s.setStatus);
   const resetFilters = useTaskStore((s) => s.resetFilters);
+
+  const statusOptions: { value: TaskFilters['status']; label: string }[] = [
+    { value: null, label: t('filter.all') },
+    { value: 'pending', label: t('filter.pending') },
+    { value: 'completed', label: t('filter.completed') },
+  ];
+
+  const priorityOptions: { value: Priority | ''; label: string }[] = [
+    { value: '', label: t('filter.allPriorities') },
+    { value: 'high', label: t('filter.priorityHigh') },
+    { value: 'medium', label: t('filter.priorityMedium') },
+    { value: 'low', label: t('filter.priorityLow') },
+  ];
 
   const isActive =
     filters.category !== null || filters.priority !== null || filters.status !== null;
@@ -37,14 +39,14 @@ export default function FilterBar() {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <div className="inline-flex border border-cream-300 dark:border-ink-700">
-        {STATUS_OPTIONS.map((opt, i) => {
+        {statusOptions.map((opt, i) => {
           const active = filters.status === opt.value;
           return (
             <button
               key={opt.label}
               type="button"
               onClick={() => setStatus(opt.value)}
-              className={`px-4 py-1.5 text-xs sm:text-sm uppercase tracking-widest transition ${
+              className={`px-3 sm:px-4 py-1.5 text-xs sm:text-sm uppercase tracking-widest transition ${
                 i > 0 ? 'border-l border-cream-300 dark:border-ink-700' : ''
               } ${
                 active
@@ -63,7 +65,7 @@ export default function FilterBar() {
         onChange={(e) => setCategory(e.target.value || null)}
         className={selectClass}
       >
-        <option value="">全部分类</option>
+        <option value="">{t('filter.allCategories')}</option>
         {categories.map((c) => (
           <option key={c} value={c}>
             {c}
@@ -78,7 +80,7 @@ export default function FilterBar() {
         }
         className={selectClass}
       >
-        {PRIORITY_OPTIONS.map((opt) => (
+        {priorityOptions.map((opt) => (
           <option key={opt.label} value={opt.value}>
             {opt.label}
           </option>
@@ -91,7 +93,7 @@ export default function FilterBar() {
           onClick={resetFilters}
           className="text-xs uppercase tracking-widest text-ink-500 dark:text-ink-400 hover:text-ink-900 dark:hover:text-cream-50 transition px-2 py-1"
         >
-          清除
+          {t('filter.clear')}
         </button>
       )}
     </div>

@@ -1,20 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import useThemeStore, { type ThemeMode } from '../../store/themeStore';
+import { useT } from '../../store/i18nStore';
 
 interface ModeOption {
   value: ThemeMode;
-  label: string;
+  labelKey: string;
+  hintKey: string;
   icon: string;
-  hint: string;
 }
 
 const MODES: ModeOption[] = [
-  { value: 'light', label: '浅色', icon: '☀', hint: '始终使用浅色主题' },
-  { value: 'dark', label: '深色', icon: '☾', hint: '始终使用深色主题' },
-  { value: 'system', label: '跟随系统', icon: '⌂', hint: '随操作系统设置变化' },
+  { value: 'light', labelKey: 'theme.light', hintKey: 'theme.lightHint', icon: '☀' },
+  { value: 'dark', labelKey: 'theme.dark', hintKey: 'theme.darkHint', icon: '☾' },
+  { value: 'system', labelKey: 'theme.system', hintKey: 'theme.systemHint', icon: '⌂' },
 ];
 
 export default function ThemeToggle() {
+  const t = useT();
   const mode = useThemeStore((s) => s.mode);
   const setMode = useThemeStore((s) => s.setMode);
   const [open, setOpen] = useState(false);
@@ -50,13 +52,13 @@ export default function ThemeToggle() {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        title={`主题：${current.label}`}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 hover:bg-white/25 active:bg-white/30 transition text-white px-3 py-1.5 text-sm"
+        title={`${t('theme.title')}: ${t(current.labelKey)}`}
+        className="inline-flex items-center gap-1.5 rounded-sm bg-white/10 hover:bg-white/20 active:bg-white/25 transition text-cream-50 px-3 py-1.5 text-xs uppercase tracking-widest"
       >
         <span className="text-base leading-none" aria-hidden>
           {current.icon}
         </span>
-        <span className="hidden sm:inline">{current.label}</span>
+        <span className="hidden sm:inline">{t(current.labelKey)}</span>
         <svg
           className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`}
           fill="none"
@@ -72,8 +74,8 @@ export default function ThemeToggle() {
       {open && (
         <ul
           role="listbox"
-          aria-label="选择主题"
-          className="absolute right-0 mt-2 w-52 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-lg overflow-hidden z-20"
+          aria-label={t('theme.title')}
+          className="absolute right-0 mt-2 w-52 border border-cream-200 dark:border-ink-700 bg-cream-50 dark:bg-ink-800 shadow-lg overflow-hidden z-20"
         >
           {MODES.map((opt) => {
             const active = opt.value === mode;
@@ -86,33 +88,33 @@ export default function ThemeToggle() {
                   onClick={() => pick(opt.value)}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 text-left text-sm transition ${
                     active
-                      ? 'bg-primary/10 text-primary'
-                      : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'
+                      ? 'bg-ink-900 text-cream-50 dark:bg-cream-50 dark:text-ink-900'
+                      : 'text-ink-700 dark:text-cream-100 hover:bg-cream-100 dark:hover:bg-ink-700'
                   }`}
                 >
                   <span
-                    className={`w-6 h-6 rounded-md flex items-center justify-center ${
+                    className={`w-6 h-6 rounded-sm flex items-center justify-center ${
                       active
-                        ? 'bg-primary text-white'
-                        : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                        ? 'bg-cream-50 text-ink-900 dark:bg-ink-900 dark:text-cream-50'
+                        : 'bg-cream-100 dark:bg-ink-700 text-ink-600 dark:text-cream-100'
                     }`}
                     aria-hidden
                   >
                     {opt.icon}
                   </span>
                   <span className="flex-1 min-w-0">
-                    <span className="block font-medium">{opt.label}</span>
+                    <span className="block font-medium">{t(opt.labelKey)}</span>
                     <span
                       className={`block text-xs ${
-                        active ? 'text-primary/80' : 'text-slate-400 dark:text-slate-500'
+                        active ? 'opacity-80' : 'text-ink-400 dark:text-ink-500'
                       }`}
                     >
-                      {opt.hint}
+                      {t(opt.hintKey)}
                     </span>
                   </span>
                   {active && (
                     <svg
-                      className="w-4 h-4 text-primary shrink-0"
+                      className="w-4 h-4 shrink-0"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"

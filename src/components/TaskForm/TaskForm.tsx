@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import type { Priority, Task } from '../../types/task';
 import { validateTaskInput, type TaskInput } from '../../utils/taskUtils';
+import { useT } from '../../store/i18nStore';
 
 interface TaskFormProps {
   initial?: Partial<Task>;
@@ -8,12 +9,6 @@ interface TaskFormProps {
   onSubmit: (input: TaskInput) => void;
   onCancel?: () => void;
 }
-
-const PRIORITY_OPTIONS: { value: Priority; label: string; accent: string }[] = [
-  { value: 'high', label: '高 · High', accent: 'text-danger' },
-  { value: 'medium', label: '中 · Medium', accent: 'text-warning' },
-  { value: 'low', label: '低 · Low', accent: 'text-ink-500 dark:text-ink-300' },
-];
 
 const DEFAULT_CATEGORIES = ['工作', '学习', '生活', '其他'];
 
@@ -25,10 +20,11 @@ const fieldLabel =
 
 export default function TaskForm({
   initial,
-  submitLabel = '保存任务',
+  submitLabel,
   onSubmit,
   onCancel,
 }: TaskFormProps) {
+  const t = useT();
   const [title, setTitle] = useState(initial?.title ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
   const [dueDate, setDueDate] = useState(() => {
@@ -46,7 +42,13 @@ export default function TaskForm({
   const [error, setError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
 
-  const titleError = touched && !title.trim() ? '任务标题不能为空' : null;
+  const priorityOptions: { value: Priority; labelKey: string; accent: string }[] = [
+    { value: 'high', labelKey: 'task.labelHigh', accent: 'text-danger' },
+    { value: 'medium', labelKey: 'task.labelMedium', accent: 'text-warning' },
+    { value: 'low', labelKey: 'task.labelLow', accent: 'text-ink-500 dark:text-ink-300' },
+  ];
+
+  const titleError = touched && !title.trim() ? t('form.titleRequired') : null;
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -73,12 +75,12 @@ export default function TaskForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-cream-50 dark:bg-ink-800 border border-cream-200 dark:border-ink-700 p-8 space-y-7"
+      className="bg-cream-50 dark:bg-ink-800 border border-cream-200 dark:border-ink-700 p-6 sm:p-8 space-y-7"
       noValidate
     >
       <div className="space-y-1.5">
         <label htmlFor="title" className={fieldLabel}>
-          标题 <span className="text-danger">*</span>
+          {t('form.title')} <span className="text-danger">*</span>
         </label>
         <input
           id="title"
@@ -86,17 +88,17 @@ export default function TaskForm({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           onBlur={() => setTouched(true)}
-          placeholder="例如：完成周报"
+          placeholder={t('form.titlePlaceholder')}
           maxLength={200}
           autoFocus
-          className={`${inputClass} h-serif text-2xl ${titleError ? 'border-danger focus:border-danger' : ''}`}
+          className={`${inputClass} h-serif text-xl sm:text-2xl ${titleError ? 'border-danger focus:border-danger' : ''}`}
         />
         {titleError && <p className="text-xs text-danger">{titleError}</p>}
       </div>
 
       <div className="space-y-1.5">
         <label htmlFor="description" className={fieldLabel}>
-          描述
+          {t('form.description')}
         </label>
         <textarea
           id="description"
@@ -104,7 +106,7 @@ export default function TaskForm({
           onChange={(e) => setDescription(e.target.value)}
           rows={3}
           maxLength={2000}
-          placeholder="补充任务细节（可选）"
+          placeholder={t('form.descriptionPlaceholder')}
           className={`${inputClass} resize-y`}
         />
         <p className="text-xs text-ink-400 dark:text-ink-500 text-right">
@@ -115,7 +117,7 @@ export default function TaskForm({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <div className="space-y-1.5">
           <label htmlFor="dueDate" className={fieldLabel}>
-            截止时间（精确到秒）
+            {t('task.dueDate')} · {t('task.dueDateHint')}
           </label>
           <input
             id="dueDate"
@@ -128,9 +130,9 @@ export default function TaskForm({
         </div>
 
         <div className="space-y-1.5">
-          <span className={fieldLabel}>优先级</span>
+          <span className={fieldLabel}>{t('task.priority')}</span>
           <div className="flex gap-2">
-            {PRIORITY_OPTIONS.map((opt) => {
+            {priorityOptions.map((opt) => {
               const active = priority === opt.value;
               return (
                 <button
@@ -143,7 +145,7 @@ export default function TaskForm({
                       : `border-cream-300 dark:border-ink-700 hover:border-ink-900 dark:hover:border-cream-50 ${opt.accent}`
                   }`}
                 >
-                  {opt.label}
+                  {t(opt.labelKey)}
                 </button>
               );
             })}
@@ -152,7 +154,7 @@ export default function TaskForm({
       </div>
 
       <div className="space-y-1.5">
-        <label className={fieldLabel}>分类</label>
+        <label className={fieldLabel}>{t('task.category')}</label>
         {!useCustomCategory ? (
           <div className="flex gap-2">
             <select
@@ -171,7 +173,7 @@ export default function TaskForm({
               onClick={() => setUseCustomCategory(true)}
               className="border border-cream-300 dark:border-ink-700 px-3 text-xs uppercase tracking-widest text-ink-600 dark:text-cream-100 hover:bg-cream-100 dark:hover:bg-ink-700 transition"
             >
-              自定义
+              {t('form.categoryCustom')}
             </button>
           </div>
         ) : (
@@ -180,7 +182,7 @@ export default function TaskForm({
               type="text"
               value={customCategory}
               onChange={(e) => setCustomCategory(e.target.value)}
-              placeholder="输入自定义分类"
+              placeholder={t('form.customCategoryPlaceholder')}
               maxLength={20}
               className={`${inputClass} flex-1`}
             />
@@ -192,7 +194,7 @@ export default function TaskForm({
               }}
               className="border border-cream-300 dark:border-ink-700 px-3 text-xs uppercase tracking-widest text-ink-600 dark:text-cream-100 hover:bg-cream-100 dark:hover:bg-ink-700 transition"
             >
-              取消
+              {t('form.categoryCancel')}
             </button>
           </div>
         )}
@@ -211,14 +213,14 @@ export default function TaskForm({
             onClick={onCancel}
             className="px-5 py-2 text-xs uppercase tracking-widest text-ink-600 dark:text-cream-100 hover:bg-cream-100 dark:hover:bg-ink-700 transition"
           >
-            取消
+            {t('form.cancel')}
           </button>
         )}
         <button
           type="submit"
-          className="bg-ink-900 dark:bg-cream-50 text-cream-50 dark:text-ink-900 px-7 py-2.5 text-xs uppercase tracking-widest hover:opacity-90 transition"
+          className="bg-ink-900 dark:bg-cream-50 text-cream-50 dark:text-ink-900 px-6 sm:px-7 py-2.5 text-xs uppercase tracking-widest hover:opacity-90 transition"
         >
-          {submitLabel}
+          {submitLabel ?? t('form.submitSave')}
         </button>
       </div>
     </form>

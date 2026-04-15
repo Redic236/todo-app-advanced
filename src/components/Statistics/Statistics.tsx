@@ -1,8 +1,10 @@
 import { memo, useMemo } from 'react';
 import useTaskStore, { selectTasks } from '../../store/taskStore';
 import { calculateStatistics } from '../../utils/statisticsUtils';
+import { useT } from '../../store/i18nStore';
 
 function Statistics() {
+  const t = useT();
   const tasks = useTaskStore(selectTasks);
   const stats = useMemo(() => calculateStatistics(tasks), [tasks]);
 
@@ -14,9 +16,9 @@ function Statistics() {
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-cream-200 dark:bg-ink-700 border border-cream-200 dark:border-ink-700 rounded-sm overflow-hidden">
-      <Card label="总任务" value={stats.total} />
-      <Card label="待办" value={stats.pending} accent="text-primary" />
-      <Card label="已完成" value={stats.completed} accent="text-success" />
+      <Card label={t('stats.total')} value={stats.total} />
+      <Card label={t('stats.pending')} value={stats.pending} accent="text-primary" />
+      <Card label={t('stats.completed')} value={stats.completed} accent="text-success" />
       <div className="bg-cream-50 dark:bg-ink-800 p-5 flex items-center gap-4">
         <svg width={size} height={size} className="shrink-0 -rotate-90">
           <circle
@@ -42,7 +44,7 @@ function Statistics() {
         </svg>
         <div className="min-w-0">
           <div className="text-[11px] uppercase tracking-widest text-ink-500 dark:text-ink-400">
-            完成率
+            {t('stats.completionRate')}
           </div>
           <div className="mt-1 h-serif text-3xl text-ink-900 dark:text-cream-50">
             {stats.completionRate.toFixed(0)}

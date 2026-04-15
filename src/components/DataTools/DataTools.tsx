@@ -3,9 +3,11 @@ import { format } from 'date-fns';
 import useTaskStore from '../../store/taskStore';
 import useSelectionStore from '../../store/selectionStore';
 import { useToast } from '../../store/toastStore';
+import { useT } from '../../store/i18nStore';
 import { exportTasksJSON, importTasksJSON } from '../../utils/storageUtils';
 
 export default function DataTools() {
+  const t = useT();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const tasks = useTaskStore((s) => s.tasks);
   const replaceAll = useTaskStore((s) => s.replaceAll);
@@ -14,7 +16,7 @@ export default function DataTools() {
 
   const handleExport = () => {
     if (tasks.length === 0) {
-      toast.show('当前没有任务可导出', 'error');
+      toast.show(t('data.exportEmpty'), 'error');
       return;
     }
     const json = exportTasksJSON(tasks);
@@ -25,7 +27,7 @@ export default function DataTools() {
     a.download = `todo-backup-${format(new Date(), 'yyyyMMdd-HHmmss')}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    toast.show(`已导出 ${tasks.length} 个任务`, 'success');
+    toast.show(t('data.exportDone', { n: tasks.length }), 'success');
   };
 
   const handleImportClick = () => fileInputRef.current?.click();
@@ -39,25 +41,28 @@ export default function DataTools() {
       const text = await file.text();
       const imported = importTasksJSON(text);
       if (imported.length === 0) {
-        toast.show('文件为空或格式无效', 'error');
+        toast.show(t('data.importInvalid'), 'error');
         return;
       }
 
       if (tasks.length > 0) {
         const ok = confirm(
-          `当前已有 ${tasks.length} 个任务，将合并 ${imported.length} 个（同 ID 覆盖）。继续？`
+          t('data.importConfirm', {
+            current: tasks.length,
+            incoming: imported.length,
+          })
         );
         if (!ok) return;
       }
 
-      const byId = new Map(tasks.map((t) => [t.id, t]));
-      for (const t of imported) byId.set(t.id, t);
+      const byId = new Map(tasks.map((tk) => [tk.id, tk]));
+      for (const tk of imported) byId.set(tk.id, tk);
       replaceAll(Array.from(byId.values()));
       clearSelection();
-      toast.show(`导入成功：${imported.length} 个任务`, 'success');
+      toast.show(t('data.importDone', { n: imported.length }), 'success');
     } catch (err) {
       console.error(err);
-      toast.show('导入失败：文件读取或解析出错', 'error');
+      toast.show(t('data.importError'), 'error');
     }
   };
 
@@ -66,7 +71,7 @@ export default function DataTools() {
 
   return (
     <div className="flex items-center gap-1">
-      <button type="button" onClick={handleExport} title="导出为 JSON 文件" className={btn}>
+      <button type="button" onClick={handleExport} className={btn}>
         <svg
           className="w-3.5 h-3.5"
           fill="none"
@@ -80,14 +85,9 @@ export default function DataTools() {
             d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"
           />
         </svg>
-        导出
+        {t('data.export')}
       </button>
-      <button
-        type="button"
-        onClick={handleImportClick}
-        title="从 JSON 文件导入"
-        className={btn}
-      >
+      <button type="button" onClick={handleImportClick} className={btn}>
         <svg
           className="w-3.5 h-3.5"
           fill="none"
@@ -101,7 +101,7 @@ export default function DataTools() {
             d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 10l-5-5m0 0l-5 5m5-5v12"
           />
         </svg>
-        导入
+        {t('data.import')}
       </button>
       <input
         ref={fileInputRef}

@@ -4,11 +4,18 @@ import type { Priority, Task } from '../../types/task';
 import useTaskStore from '../../store/taskStore';
 import useSelectionStore from '../../store/selectionStore';
 import { getDueInfo } from '../../utils/dateUtils';
+import { useT } from '../../store/i18nStore';
 
-const PRIORITY_STYLES: Record<Priority, { dot: string; label: string; text: string }> = {
-  high: { dot: 'bg-danger', label: 'High', text: 'text-danger' },
-  medium: { dot: 'bg-warning', label: 'Medium', text: 'text-warning' },
-  low: { dot: 'bg-ink-400', label: 'Low', text: 'text-ink-500 dark:text-ink-400' },
+const PRIORITY_STYLES: Record<Priority, { dot: string; text: string }> = {
+  high: { dot: 'bg-danger', text: 'text-danger' },
+  medium: { dot: 'bg-warning', text: 'text-warning' },
+  low: { dot: 'bg-ink-400', text: 'text-ink-500 dark:text-ink-400' },
+};
+
+const PRIORITY_LABEL_KEY: Record<Priority, string> = {
+  high: 'filter.priorityHigh',
+  medium: 'filter.priorityMedium',
+  low: 'filter.priorityLow',
 };
 
 const DUE_TONE: Record<string, string> = {
@@ -24,6 +31,7 @@ interface TaskItemProps {
 }
 
 function TaskItem({ task }: TaskItemProps) {
+  const t = useT();
   const toggleTask = useTaskStore((s) => s.toggleTask);
   const deleteTask = useTaskStore((s) => s.deleteTask);
   const isSelected = useSelectionStore((s) => s.selectedIds.has(task.id));
@@ -31,7 +39,11 @@ function TaskItem({ task }: TaskItemProps) {
   const toggleSelect = useSelectionStore((s) => s.toggle);
 
   const priority = PRIORITY_STYLES[task.priority];
-  const due = getDueInfo(task.dueDate, task.completed);
+  const due = getDueInfo(task.dueDate, task.completed, {
+    today: t('due.today'),
+    tomorrow: t('due.tomorrow'),
+    overdue: t('due.overdue'),
+  });
 
   return (
     <li
@@ -49,7 +61,7 @@ function TaskItem({ task }: TaskItemProps) {
             ? 'opacity-100'
             : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'
         }`}
-        aria-label="选择任务"
+        aria-label={t('batch.selectAll')}
       >
         <input
           type="checkbox"
@@ -119,7 +131,7 @@ function TaskItem({ task }: TaskItemProps) {
             </span>
           )}
           <span className={`uppercase tracking-widest text-[10px] ${priority.text}`}>
-            {priority.label}
+            {t(PRIORITY_LABEL_KEY[task.priority])}
           </span>
           {due.label && <span className={DUE_TONE[due.tone]}>{due.label}</span>}
         </div>
@@ -128,7 +140,7 @@ function TaskItem({ task }: TaskItemProps) {
       <button
         type="button"
         onClick={() => deleteTask(task.id)}
-        aria-label="删除任务"
+        aria-label={t('detail.deleteTask')}
         className="opacity-0 group-hover:opacity-100 focus:opacity-100 text-ink-400 hover:text-danger transition p-1.5 rounded-sm hover:bg-danger/10"
       >
         <svg

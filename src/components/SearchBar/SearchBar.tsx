@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import useTaskStore, { selectSearchQuery } from '../../store/taskStore';
+import { useT } from '../../store/i18nStore';
 
 const DEBOUNCE_MS = 180;
 
 export default function SearchBar() {
+  const t = useT();
   const searchQuery = useTaskStore(selectSearchQuery);
   const setSearchQuery = useTaskStore((s) => s.setSearchQuery);
   const [value, setValue] = useState(searchQuery);
@@ -40,14 +42,14 @@ export default function SearchBar() {
         type="search"
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        placeholder="搜索任务标题或描述"
+        placeholder={t('search.placeholder')}
         className="w-full border-b border-cream-300 dark:border-ink-700 bg-transparent text-ink-900 dark:text-cream-50 placeholder:text-ink-400 dark:placeholder:text-ink-500 pl-10 pr-10 py-3 outline-none transition focus:border-ink-900 dark:focus:border-cream-50"
       />
       {value && (
         <button
           type="button"
           onClick={() => setValue('')}
-          aria-label="清空搜索"
+          aria-label={t('search.clear')}
           className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-700 dark:hover:text-cream-100 p-1"
         >
           ✕

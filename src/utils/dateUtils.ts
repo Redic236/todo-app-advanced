@@ -39,16 +39,21 @@ export interface DueInfo {
   tone: 'overdue' | 'today' | 'soon' | 'normal' | 'none';
 }
 
-export function getDueInfo(iso: string, completed: boolean): DueInfo {
+export function getDueInfo(
+  iso: string,
+  completed: boolean,
+  labels?: { today: string; tomorrow: string; overdue: string }
+): DueInfo {
   if (!iso) return { label: '', tone: 'none' };
+  const L = labels ?? { today: '今天', tomorrow: '明天', overdue: '已逾期' };
   try {
     const d = parseISO(iso);
     const timed = hasTimePart(iso);
     const timeSuffix = timed ? ` ${format(d, 'HH:mm:ss')}` : '';
     if (completed) return { label: formatDate(iso), tone: 'normal' };
-    if (isPast(d)) return { label: `已逾期 · ${formatDate(iso)}`, tone: 'overdue' };
-    if (isToday(d)) return { label: `今天${timeSuffix}`, tone: 'today' };
-    if (isTomorrow(d)) return { label: `明天${timeSuffix}`, tone: 'soon' };
+    if (isPast(d)) return { label: `${L.overdue} · ${formatDate(iso)}`, tone: 'overdue' };
+    if (isToday(d)) return { label: `${L.today}${timeSuffix}`, tone: 'today' };
+    if (isTomorrow(d)) return { label: `${L.tomorrow}${timeSuffix}`, tone: 'soon' };
     return { label: formatDate(iso), tone: 'normal' };
   } catch {
     return { label: iso, tone: 'none' };

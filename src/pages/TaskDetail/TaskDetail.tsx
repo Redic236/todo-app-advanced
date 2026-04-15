@@ -3,10 +3,15 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import TaskForm from '../../components/TaskForm/TaskForm';
 import useTaskStore, { selectTaskById } from '../../store/taskStore';
 import { useToast } from '../../store/toastStore';
+import { useT } from '../../store/i18nStore';
 import { formatDateTime, getDueInfo } from '../../utils/dateUtils';
 import type { Priority } from '../../types/task';
 
-const PRIORITY_LABEL: Record<Priority, string> = { high: 'High', medium: 'Medium', low: 'Low' };
+const PRIORITY_KEY: Record<Priority, string> = {
+  high: 'task.labelHigh',
+  medium: 'task.labelMedium',
+  low: 'task.labelLow',
+};
 const PRIORITY_CLASS: Record<Priority, string> = {
   high: 'text-danger',
   medium: 'text-warning',
@@ -14,6 +19,7 @@ const PRIORITY_CLASS: Record<Priority, string> = {
 };
 
 export default function TaskDetail() {
+  const t = useT();
   const { id = '' } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const task = useTaskStore(selectTaskById(id));
@@ -30,21 +36,25 @@ export default function TaskDetail() {
           to="/"
           className="inline-block text-xs uppercase tracking-widest text-ink-500 dark:text-ink-400 hover:text-ink-900 dark:hover:text-cream-50 transition"
         >
-          ← 返回
+          ← {t('detail.back')}
         </Link>
         <div className="border border-cream-200 dark:border-ink-700 bg-cream-50 dark:bg-ink-800 p-10 text-center text-ink-500 dark:text-ink-400">
-          任务不存在或已被删除
+          {t('detail.notFound')}
         </div>
       </div>
     );
   }
 
-  const due = getDueInfo(task.dueDate, task.completed);
+  const due = getDueInfo(task.dueDate, task.completed, {
+    today: t('due.today'),
+    tomorrow: t('due.tomorrow'),
+    overdue: t('due.overdue'),
+  });
 
   const handleDelete = () => {
-    if (confirm('确定要删除这个任务吗？此操作不可撤销。')) {
+    if (confirm(t('detail.confirmDelete'))) {
       deleteTask(task.id);
-      toast.show('任务已删除', 'success');
+      toast.show(t('detail.toastDeleted'), 'success');
       navigate('/');
     }
   };
@@ -58,16 +68,18 @@ export default function TaskDetail() {
             onClick={() => setEditing(false)}
             className="inline-block text-xs uppercase tracking-widest text-ink-500 dark:text-ink-400 hover:text-ink-900 dark:hover:text-cream-50 transition"
           >
-            ← 返回
+            ← {t('detail.back')}
           </button>
-          <h1 className="h-serif text-4xl text-ink-900 dark:text-cream-50">编辑任务</h1>
+          <h1 className="h-serif text-3xl sm:text-4xl text-ink-900 dark:text-cream-50">
+            {t('detail.editTitle')}
+          </h1>
         </div>
         <TaskForm
           initial={task}
-          submitLabel="保存修改"
+          submitLabel={t('form.submitSave')}
           onSubmit={(input) => {
             updateTask(task.id, input);
-            toast.show('修改已保存', 'success');
+            toast.show(t('detail.toastSaved'), 'success');
             setEditing(false);
           }}
           onCancel={() => setEditing(false)}
@@ -83,26 +95,26 @@ export default function TaskDetail() {
           to="/"
           className="text-xs uppercase tracking-widest text-ink-500 dark:text-ink-400 hover:text-ink-900 dark:hover:text-cream-50 transition"
         >
-          ← 返回
+          ← {t('detail.back')}
         </Link>
         <button
           type="button"
           onClick={handleDelete}
           className="text-xs uppercase tracking-widest text-danger hover:bg-danger/10 px-3 py-1.5 transition"
         >
-          删除任务
+          {t('detail.deleteTask')}
         </button>
       </div>
 
-      <article className="border border-cream-200 dark:border-ink-700 bg-cream-50 dark:bg-ink-800 p-8 space-y-6">
+      <article className="border border-cream-200 dark:border-ink-700 bg-cream-50 dark:bg-ink-800 p-6 sm:p-8 space-y-6">
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-ink-500 dark:text-ink-400">
-            <span className={PRIORITY_CLASS[task.priority]}>{PRIORITY_LABEL[task.priority]}</span>
+            <span className={PRIORITY_CLASS[task.priority]}>{t(PRIORITY_KEY[task.priority])}</span>
             <span>·</span>
             <span>{task.category}</span>
           </div>
           <h1
-            className={`h-serif text-4xl sm:text-5xl leading-tight ${
+            className={`h-serif text-3xl sm:text-5xl leading-tight ${
               task.completed
                 ? 'line-through text-ink-400 dark:text-ink-500'
                 : 'text-ink-900 dark:text-cream-50'
@@ -117,11 +129,11 @@ export default function TaskDetail() {
             {task.description}
           </p>
         ) : (
-          <p className="text-ink-400 dark:text-ink-500 italic">暂无描述</p>
+          <p className="text-ink-400 dark:text-ink-500 italic">{t('task.noDescription')}</p>
         )}
 
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-cream-200 dark:border-ink-700 pt-5">
-          <Field label="截止时间">
+        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 border-t border-cream-200 dark:border-ink-700 pt-5">
+          <Field label={t('task.dueDate')}>
             <span
               className={
                 due.tone === 'overdue'
@@ -129,39 +141,41 @@ export default function TaskDetail() {
                   : 'text-ink-700 dark:text-cream-100'
               }
             >
-              {due.label || '未设置'}
+              {due.label || t('task.noDueDate')}
             </span>
           </Field>
-          <Field label="状态">
+          <Field label={t('task.status')}>
             <span className={task.completed ? 'text-success' : 'text-ink-700 dark:text-cream-100'}>
-              {task.completed ? '已完成' : '待办'}
+              {task.completed ? t('task.statusDone') : t('task.statusPending')}
             </span>
           </Field>
-          <Field label="创建时间">
+          <Field label={t('task.createdAt')}>
             <span className="text-ink-600 dark:text-ink-300">{formatDateTime(task.createdAt)}</span>
           </Field>
-          <Field label="更新时间">
+          <Field label={t('task.updatedAt')}>
             <span className="text-ink-600 dark:text-ink-300">{formatDateTime(task.updatedAt)}</span>
           </Field>
         </dl>
 
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
           <button
             type="button"
             onClick={() => {
               toggleTask(task.id);
-              toast.show(task.completed ? '已标记为待办' : '已完成');
+              toast.show(
+                task.completed ? t('detail.toastPendingMarked') : t('detail.toastDoneMarked')
+              );
             }}
             className="border border-cream-300 dark:border-ink-700 px-5 py-2 text-xs uppercase tracking-widest text-ink-700 dark:text-cream-100 hover:bg-cream-100 dark:hover:bg-ink-700 transition"
           >
-            {task.completed ? '标记为待办' : '标记为完成'}
+            {task.completed ? t('detail.togglePending') : t('detail.toggleDone')}
           </button>
           <button
             type="button"
             onClick={() => setEditing(true)}
             className="bg-ink-900 dark:bg-cream-50 text-cream-50 dark:text-ink-900 px-6 py-2 text-xs uppercase tracking-widest hover:opacity-90 transition"
           >
-            编辑
+            {t('detail.edit')}
           </button>
         </div>
       </article>
