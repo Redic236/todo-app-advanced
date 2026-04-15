@@ -135,6 +135,18 @@ function TaskItem({ task }: TaskItemProps) {
           </span>
           {due.label && <span className={DUE_TONE[due.tone]}>{due.label}</span>}
         </div>
+        {task.tags.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-1">
+            {task.tags.map((tg) => (
+              <span
+                key={tg}
+                className="text-[10px] px-1.5 py-0.5 border border-cream-300 dark:border-ink-600 text-ink-600 dark:text-ink-300"
+              >
+                #{tg}
+              </span>
+            ))}
+          </div>
+        )}
       </Link>
 
       <button

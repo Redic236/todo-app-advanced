@@ -54,7 +54,7 @@ export function getStorageUsage(): number {
 export function isTask(value: unknown): value is Task {
   if (!value || typeof value !== 'object') return false;
   const v = value as Record<string, unknown>;
-  return (
+  const baseOk =
     typeof v.id === 'string' &&
     typeof v.title === 'string' &&
     typeof v.description === 'string' &&
@@ -63,14 +63,29 @@ export function isTask(value: unknown): value is Task {
     typeof v.category === 'string' &&
     typeof v.completed === 'boolean' &&
     typeof v.createdAt === 'string' &&
-    typeof v.updatedAt === 'string'
-  );
+    typeof v.updatedAt === 'string';
+  if (!baseOk) return false;
+  // 可选字段: tags (迁移期允许缺省)
+  if (v.tags !== undefined && !Array.isArray(v.tags)) return false;
+  return true;
+}
+
+// 将历史数据缺失字段补齐
+export function normalizeLoadedTask(v: unknown): Task | null {
+  if (!isTask(v)) return null;
+  const raw = v as unknown as Task & { tags?: unknown };
+  return {
+    ...raw,
+    tags: Array.isArray(raw.tags)
+      ? (raw.tags as unknown[]).filter((x): x is string => typeof x === 'string')
+      : [],
+  };
 }
 
 export function loadTasks(): Task[] {
   const raw = readJSON<unknown>(STORAGE_KEYS.TASKS, []);
   if (!Array.isArray(raw)) return [];
-  return raw.filter(isTask);
+  return raw.map(normalizeLoadedTask).filter((t): t is Task => t !== null);
 }
 
 export function saveTasks(tasks: Task[]): boolean {
@@ -85,7 +100,7 @@ export function importTasksJSON(text: string): Task[] {
   try {
     const parsed = JSON.parse(text);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(isTask);
+    return parsed.map(normalizeLoadedTask).filter((t): t is Task => t !== null);
   } catch {
     return [];
   }

@@ -8,6 +8,7 @@ export interface Task {
   dueDate: string;
   priority: Priority;
   category: string;
+  tags: string[];
   completed: boolean;
   createdAt: string;
   updatedAt: string;
@@ -17,4 +18,5 @@ export interface TaskFilters {
   category: string | null;
   priority: Priority | null;
   status: TaskStatus | null;
+  tag: string | null;
 }

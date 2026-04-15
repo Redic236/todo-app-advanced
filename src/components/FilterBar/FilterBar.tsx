@@ -12,9 +12,15 @@ export default function FilterBar() {
     for (const tk of tasks) if (tk.category) set.add(tk.category);
     return Array.from(set).sort();
   }, [tasks]);
+  const tags = useMemo(() => {
+    const set = new Set<string>();
+    for (const tk of tasks) for (const g of tk.tags) set.add(g);
+    return Array.from(set).sort();
+  }, [tasks]);
   const setCategory = useTaskStore((s) => s.setCategory);
   const setPriority = useTaskStore((s) => s.setPriority);
   const setStatus = useTaskStore((s) => s.setStatus);
+  const setTag = useTaskStore((s) => s.setTag);
   const resetFilters = useTaskStore((s) => s.resetFilters);
 
   const statusOptions: { value: TaskFilters['status']; label: string }[] = [
@@ -31,7 +37,10 @@ export default function FilterBar() {
   ];
 
   const isActive =
-    filters.category !== null || filters.priority !== null || filters.status !== null;
+    filters.category !== null ||
+    filters.priority !== null ||
+    filters.status !== null ||
+    filters.tag !== null;
 
   const selectClass =
     'border border-cream-300 dark:border-ink-700 bg-transparent text-ink-800 dark:text-cream-100 px-3 py-1.5 text-sm outline-none focus:border-ink-900 dark:focus:border-cream-50 transition';
@@ -86,6 +95,21 @@ export default function FilterBar() {
           </option>
         ))}
       </select>
+
+      {tags.length > 0 && (
+        <select
+          value={filters.tag ?? ''}
+          onChange={(e) => setTag(e.target.value || null)}
+          className={selectClass}
+        >
+          <option value="">{t('tags.filterAll')}</option>
+          {tags.map((tg) => (
+            <option key={tg} value={tg}>
+              #{tg}
+            </option>
+          ))}
+        </select>
+      )}
 
       {isActive && (
         <button

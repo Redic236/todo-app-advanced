@@ -6,6 +6,7 @@ export interface TaskInput {
   dueDate?: string;
   priority?: Priority;
   category?: string;
+  tags?: string[];
 }
 
 export function createTask(input: TaskInput): Task {
@@ -17,10 +18,25 @@ export function createTask(input: TaskInput): Task {
     dueDate: input.dueDate ?? '',
     priority: input.priority ?? 'medium',
     category: input.category?.trim() ?? '默认',
+    tags: normalizeTags(input.tags ?? []),
     completed: false,
     createdAt: now,
     updatedAt: now,
   };
+}
+
+export function normalizeTags(raw: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const t of raw) {
+    const v = t.trim();
+    if (!v) continue;
+    if (v.length > 24) continue;
+    if (seen.has(v)) continue;
+    seen.add(v);
+    out.push(v);
+  }
+  return out;
 }
 
 export function touch(task: Task, updates: Partial<Task>): Task {

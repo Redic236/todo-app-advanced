@@ -26,6 +26,7 @@ interface TaskStore {
   setCategory: (category: string | null) => void;
   setPriority: (priority: Priority | null) => void;
   setStatus: (status: TaskFilters['status']) => void;
+  setTag: (tag: string | null) => void;
   resetFilters: () => void;
   setSearchQuery: (query: string) => void;
 
@@ -37,6 +38,7 @@ const INITIAL_FILTERS: TaskFilters = {
   category: null,
   priority: null,
   status: null,
+  tag: null,
 };
 
 const useTaskStore = create<TaskStore>()(
@@ -95,6 +97,8 @@ const useTaskStore = create<TaskStore>()(
 
       setStatus: (status) =>
         set((state) => ({ filters: { ...state.filters, status } })),
+
+      setTag: (tag) => set((state) => ({ filters: { ...state.filters, tag } })),
 
       resetFilters: () => set({ filters: INITIAL_FILTERS, searchQuery: '' }),
 

@@ -122,6 +122,13 @@ export const zh: Messages = {
   'due.today': '今天',
   'due.tomorrow': '明天',
   'due.overdue': '已逾期',
+
+  'tags.label': '标签',
+  'tags.placeholder': '输入后按回车添加，最多 10 个',
+  'tags.hint': '支持回车、逗号分隔；按退格删除上一个',
+  'tags.suggestions': '建议',
+  'tags.filterAll': '全部标签',
+  'tags.none': '无标签',
 };
 
 export const en: Messages = {
@@ -239,6 +246,13 @@ export const en: Messages = {
   'due.today': 'Today',
   'due.tomorrow': 'Tomorrow',
   'due.overdue': 'Overdue',
+
+  'tags.label': 'Tags',
+  'tags.placeholder': 'Press Enter to add, up to 10',
+  'tags.hint': 'Enter or comma to add; Backspace to remove last',
+  'tags.suggestions': 'Suggested',
+  'tags.filterAll': 'All tags',
+  'tags.none': 'No tags',
 };
 
 export const MESSAGES: Record<Locale, Messages> = { zh, en };

@@ -132,6 +132,19 @@ export default function TaskDetail() {
           <p className="text-ink-400 dark:text-ink-500 italic">{t('task.noDescription')}</p>
         )}
 
+        {task.tags.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {task.tags.map((tg) => (
+              <span
+                key={tg}
+                className="text-xs px-2 py-0.5 border border-cream-300 dark:border-ink-600 text-ink-600 dark:text-cream-100"
+              >
+                #{tg}
+              </span>
+            ))}
+          </div>
+        )}
+
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 border-t border-cream-200 dark:border-ink-700 pt-5">
           <Field label={t('task.dueDate')}>
             <span

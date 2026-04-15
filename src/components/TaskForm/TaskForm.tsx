@@ -1,7 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import type { Priority, Task } from '../../types/task';
 import { validateTaskInput, type TaskInput } from '../../utils/taskUtils';
 import { useT } from '../../store/i18nStore';
+import useTaskStore, { selectTasks } from '../../store/taskStore';
+import TagInput from '../TagInput/TagInput';
 
 interface TaskFormProps {
   initial?: Partial<Task>;
@@ -39,8 +41,16 @@ export default function TaskForm({
   const [useCustomCategory, setUseCustomCategory] = useState(
     !!initial?.category && !DEFAULT_CATEGORIES.includes(initial.category)
   );
+  const [tags, setTags] = useState<string[]>(initial?.tags ?? []);
   const [error, setError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
+
+  const allTasks = useTaskStore(selectTasks);
+  const tagSuggestions = useMemo(() => {
+    const set = new Set<string>();
+    for (const tk of allTasks) for (const g of tk.tags) set.add(g);
+    return Array.from(set).sort();
+  }, [allTasks]);
 
   const priorityOptions: { value: Priority; labelKey: string; accent: string }[] = [
     { value: 'high', labelKey: 'task.labelHigh', accent: 'text-danger' },
@@ -61,6 +71,7 @@ export default function TaskForm({
       dueDate,
       priority,
       category: resolvedCategory,
+      tags,
     };
 
     const err = validateTaskInput(input);
@@ -198,6 +209,11 @@ export default function TaskForm({
             </button>
           </div>
         )}
+      </div>
+
+      <div className="space-y-1.5">
+        <label className={fieldLabel}>{t('tags.label')}</label>
+        <TagInput value={tags} onChange={setTags} suggestions={tagSuggestions} />
       </div>
 
       {error && (
