@@ -8,15 +8,15 @@ import { getDueInfo } from '../../utils/dateUtils';
 const PRIORITY_STYLES: Record<Priority, { dot: string; label: string; text: string }> = {
   high: { dot: 'bg-danger', label: '高', text: 'text-danger' },
   medium: { dot: 'bg-warning', label: '中', text: 'text-warning' },
-  low: { dot: 'bg-slate-400', label: '低', text: 'text-slate-500' },
+  low: { dot: 'bg-slate-400', label: '低', text: 'text-slate-500 dark:text-slate-400' },
 };
 
 const DUE_TONE: Record<string, string> = {
   overdue: 'text-danger font-medium',
   today: 'text-primary font-medium',
   soon: 'text-warning',
-  normal: 'text-slate-500',
-  none: 'text-slate-400',
+  normal: 'text-slate-500 dark:text-slate-400',
+  none: 'text-slate-400 dark:text-slate-500',
 };
 
 interface TaskItemProps {
@@ -37,10 +37,10 @@ function TaskItem({ task }: TaskItemProps) {
     <li
       className={`group rounded-xl border p-4 flex items-start gap-3 transition hover:shadow-sm ${
         isSelected
-          ? 'bg-primary/5 border-primary/40'
+          ? 'bg-primary/10 border-primary/40 dark:bg-primary/20'
           : task.completed
-          ? 'bg-white border-slate-200 opacity-70'
-          : 'bg-white border-slate-200'
+          ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 opacity-70'
+          : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
       }`}
     >
       <label
@@ -57,7 +57,7 @@ function TaskItem({ task }: TaskItemProps) {
           onChange={() => toggleSelect(task.id)}
           className="peer sr-only"
         />
-        <span className="w-4 h-4 rounded border-2 border-slate-300 peer-checked:bg-primary peer-checked:border-primary transition flex items-center justify-center">
+        <span className="w-4 h-4 rounded border-2 border-slate-300 dark:border-slate-500 peer-checked:bg-primary peer-checked:border-primary transition flex items-center justify-center">
           {isSelected && (
             <svg
               className="w-3 h-3 text-white"
@@ -79,7 +79,7 @@ function TaskItem({ task }: TaskItemProps) {
           onChange={() => toggleTask(task.id)}
           className="peer sr-only"
         />
-        <span className="w-5 h-5 rounded-md border-2 border-slate-300 peer-checked:bg-success peer-checked:border-success transition flex items-center justify-center">
+        <span className="w-5 h-5 rounded-md border-2 border-slate-300 dark:border-slate-500 peer-checked:bg-success peer-checked:border-success transition flex items-center justify-center">
           {task.completed && (
             <svg
               className="w-3.5 h-3.5 text-white"
@@ -99,18 +99,22 @@ function TaskItem({ task }: TaskItemProps) {
           <span className={`w-2 h-2 rounded-full ${priority.dot}`} aria-hidden />
           <h3
             className={`text-sm sm:text-base font-medium truncate ${
-              task.completed ? 'line-through text-slate-400' : 'text-slate-800'
+              task.completed
+                ? 'line-through text-slate-400 dark:text-slate-500'
+                : 'text-slate-800 dark:text-slate-100'
             }`}
           >
             {task.title}
           </h3>
         </div>
         {task.description && (
-          <p className="mt-1 text-xs text-slate-500 line-clamp-2">{task.description}</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
+            {task.description}
+          </p>
         )}
         <div className="mt-2 flex items-center gap-3 text-xs flex-wrap">
           {task.category && (
-            <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+            <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
               {task.category}
             </span>
           )}

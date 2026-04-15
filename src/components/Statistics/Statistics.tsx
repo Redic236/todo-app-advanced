@@ -14,16 +14,16 @@ export default function Statistics() {
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <Card label="总任务" value={stats.total} tone="text-slate-800" />
+      <Card label="总任务" value={stats.total} tone="text-slate-800 dark:text-slate-100" />
       <Card label="待办" value={stats.pending} tone="text-primary" />
       <Card label="已完成" value={stats.completed} tone="text-success" />
-      <div className="rounded-xl border border-slate-200 bg-white p-4 flex items-center gap-3">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 flex items-center gap-3">
         <svg width={size} height={size} className="shrink-0 -rotate-90">
           <circle
             cx={size / 2}
             cy={size / 2}
             r={radius}
-            stroke="#e2e8f0"
+            className="stroke-slate-200 dark:stroke-slate-700"
             strokeWidth={stroke}
             fill="none"
           />
@@ -41,8 +41,8 @@ export default function Statistics() {
           />
         </svg>
         <div className="min-w-0">
-          <div className="text-xs text-slate-500">完成率</div>
-          <div className="text-xl font-semibold text-slate-800">
+          <div className="text-xs text-slate-500 dark:text-slate-400">完成率</div>
+          <div className="text-xl font-semibold text-slate-800 dark:text-slate-100">
             {stats.completionRate.toFixed(0)}%
           </div>
         </div>
@@ -51,10 +51,16 @@ export default function Statistics() {
   );
 }
 
-function Card({ label, value, tone }: { label: string; value: number; tone: string }) {
+interface CardProps {
+  label: string;
+  value: number;
+  tone: string;
+}
+
+function Card({ label, value, tone }: CardProps) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
-      <div className="text-xs text-slate-500">{label}</div>
+    <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
+      <div className="text-xs text-slate-500 dark:text-slate-400">{label}</div>
       <div className={`mt-1 text-2xl font-semibold ${tone}`}>{value}</div>
     </div>
   );

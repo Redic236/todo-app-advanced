@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import TaskForm from '../../components/TaskForm/TaskForm';
 import useTaskStore, { selectTaskById } from '../../store/taskStore';
@@ -9,7 +9,7 @@ const PRIORITY_LABEL: Record<Priority, string> = { high: '高', medium: '中', l
 const PRIORITY_CLASS: Record<Priority, string> = {
   high: 'bg-danger/10 text-danger',
   medium: 'bg-warning/10 text-warning',
-  low: 'bg-slate-100 text-slate-600',
+  low: 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300',
 };
 
 export default function TaskDetail() {
@@ -27,7 +27,7 @@ export default function TaskDetail() {
         <Link to="/" className="text-primary hover:underline text-sm">
           ← 返回
         </Link>
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
+        <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-10 text-center text-slate-500 dark:text-slate-400">
           任务不存在或已被删除
         </div>
       </div>
@@ -54,7 +54,9 @@ export default function TaskDetail() {
           >
             ← 返回
           </button>
-          <h1 className="text-2xl font-bold">编辑任务</h1>
+          <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">
+            编辑任务
+          </h1>
         </div>
         <TaskForm
           initial={task}
@@ -84,7 +86,7 @@ export default function TaskDetail() {
         </button>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5 shadow-sm">
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-6 space-y-5 shadow-sm">
         <div className="flex items-start gap-3">
           <span
             className={`mt-1.5 inline-block w-2.5 h-2.5 rounded-full ${
@@ -97,7 +99,9 @@ export default function TaskDetail() {
           />
           <h1
             className={`text-2xl font-bold flex-1 ${
-              task.completed ? 'line-through text-slate-400' : 'text-slate-800'
+              task.completed
+                ? 'line-through text-slate-400 dark:text-slate-500'
+                : 'text-slate-800 dark:text-slate-100'
             }`}
           >
             {task.title}
@@ -105,16 +109,16 @@ export default function TaskDetail() {
         </div>
 
         {task.description ? (
-          <p className="text-slate-600 whitespace-pre-wrap leading-relaxed">
+          <p className="text-slate-600 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
             {task.description}
           </p>
         ) : (
-          <p className="text-slate-400 italic text-sm">暂无描述</p>
+          <p className="text-slate-400 dark:text-slate-500 italic text-sm">暂无描述</p>
         )}
 
-        <dl className="grid grid-cols-2 gap-4 text-sm border-t border-slate-100 pt-4">
+        <dl className="grid grid-cols-2 gap-4 text-sm border-t border-slate-100 dark:border-slate-700 pt-4">
           <Field label="分类">
-            <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+            <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
               {task.category}
             </span>
           </Field>
@@ -125,29 +129,37 @@ export default function TaskDetail() {
               {PRIORITY_LABEL[task.priority]}
             </span>
           </Field>
-          <Field label="截止日期">
+          <Field label="截止时间">
             <span
               className={
                 due.tone === 'overdue'
                   ? 'text-danger font-medium'
                   : due.tone === 'today'
                   ? 'text-primary font-medium'
-                  : 'text-slate-700'
+                  : 'text-slate-700 dark:text-slate-200'
               }
             >
               {due.label || '未设置'}
             </span>
           </Field>
           <Field label="状态">
-            <span className={task.completed ? 'text-success' : 'text-slate-700'}>
+            <span
+              className={
+                task.completed ? 'text-success' : 'text-slate-700 dark:text-slate-200'
+              }
+            >
               {task.completed ? '已完成' : '待办'}
             </span>
           </Field>
           <Field label="创建时间">
-            <span className="text-slate-600">{formatDateTime(task.createdAt)}</span>
+            <span className="text-slate-600 dark:text-slate-300">
+              {formatDateTime(task.createdAt)}
+            </span>
           </Field>
           <Field label="更新时间">
-            <span className="text-slate-600">{formatDateTime(task.updatedAt)}</span>
+            <span className="text-slate-600 dark:text-slate-300">
+              {formatDateTime(task.updatedAt)}
+            </span>
           </Field>
         </dl>
 
@@ -155,7 +167,7 @@ export default function TaskDetail() {
           <button
             type="button"
             onClick={() => toggleTask(task.id)}
-            className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition"
+            className="rounded-lg border border-slate-300 dark:border-slate-600 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
           >
             {task.completed ? '标记为待办' : '标记为完成'}
           </button>
@@ -172,10 +184,15 @@ export default function TaskDetail() {
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+interface FieldProps {
+  label: string;
+  children: ReactNode;
+}
+
+function Field({ label, children }: FieldProps) {
   return (
     <div>
-      <dt className="text-xs text-slate-500 mb-1">{label}</dt>
+      <dt className="text-xs text-slate-500 dark:text-slate-400 mb-1">{label}</dt>
       <dd>{children}</dd>
     </div>
   );

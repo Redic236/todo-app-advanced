@@ -44,15 +44,17 @@ export default function BatchToolbar({ visibleIds }: BatchToolbarProps) {
     }
   };
 
+  const ghostBtn =
+    'text-xs rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2.5 py-1 hover:bg-slate-50 dark:hover:bg-slate-700 transition';
+
   if (selectedCount === 0) {
-    // 没有选中：只展示"清除已完成"入口（当存在已完成任务时）
     if (!hasCompleted) return null;
     return (
       <div className="flex items-center justify-end">
         <button
           type="button"
           onClick={handleClearCompleted}
-          className="text-xs text-slate-500 hover:text-danger transition px-2 py-1"
+          className="text-xs text-slate-500 dark:text-slate-400 hover:text-danger transition px-2 py-1"
         >
           清除已完成
         </button>
@@ -61,15 +63,11 @@ export default function BatchToolbar({ visibleIds }: BatchToolbarProps) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2">
+    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 dark:bg-primary/10 px-3 py-2">
       <span className="text-sm text-primary font-medium mr-auto">
         已选中 {selectedCount} 项
       </span>
-      <button
-        type="button"
-        onClick={toggleAll}
-        className="text-xs rounded-md border border-slate-300 bg-white px-2.5 py-1 hover:bg-slate-50 transition"
-      >
+      <button type="button" onClick={toggleAll} className={ghostBtn}>
         {allSelected ? '取消全选' : '全选可见'}
       </button>
       <button
@@ -79,11 +77,7 @@ export default function BatchToolbar({ visibleIds }: BatchToolbarProps) {
       >
         标记完成
       </button>
-      <button
-        type="button"
-        onClick={() => handleMark(false)}
-        className="text-xs rounded-md border border-slate-300 bg-white px-2.5 py-1 hover:bg-slate-50 transition"
-      >
+      <button type="button" onClick={() => handleMark(false)} className={ghostBtn}>
         标记待办
       </button>
       <button
@@ -96,7 +90,7 @@ export default function BatchToolbar({ visibleIds }: BatchToolbarProps) {
       <button
         type="button"
         onClick={clearSelection}
-        className="text-xs text-slate-500 hover:text-slate-700 px-1"
+        className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 px-1"
       >
         取消
       </button>
